@@ -84,7 +84,7 @@ body.page-boutique {
   scroll-snap-align: start;
 }
 
-/* En-tête de colonne : la catégorie, soulignée d'un trait prisma, et les votes du joueur */
+/* En-tête de colonne : le rang, souligné d'un trait prisma, et le type d'animation */
 .colonne-bordures__entete {
   position: relative;
   display: flex;
