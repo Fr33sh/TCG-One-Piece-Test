@@ -116,68 +116,158 @@
   stroke: #ff6a55;
 }
 
-/* ── Bulles « Tout révéler » et « Suivant » ── */
+/* ── Scène de révélation : compteur, lueur, « Nouvelle », rareté, boutons, petit tas des cartes vues ── */
 
 .bulle-ouverture {
   width: auto;
-  padding: 13px 34px;
+  padding: 13px 26px;
   pointer-events: auto;
 }
 
-.bulle-tout-reveler {
+/* « 2/5 » en haut à gauche, « Booster 3/10 » en haut à droite */
+.scene__compteur,
+.scene__booster {
   position: absolute;
-  bottom: 64px;
-  left: 50%;
-  translate: -50% 0;
-}
-
-/* Numéro du booster en cours (ouverture de 10 boosters), à droite des cartes */
-.numero-booster {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 8px 7px;
-  border: 1px solid var(--bord-clair);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--ombre-legere);
+  top: max(18px, calc(var(--marge-haut, env(safe-area-inset-top)) + 8px));
   color: var(--texte);
-  font-family: var(--police-titre);
-  line-height: 1;
-  translate: 0 -50%;
+  font: 400 20px / 1 var(--police-titre);
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 60%);
 }
 
-.numero-booster span {
-  font-size: 11px;
+.scene__compteur {
+  left: 18px;
 }
 
-.numero-booster strong {
-  font-size: 18px;
-  font-weight: 400;
+.scene__booster {
+  right: 18px;
+  font-size: 15px;
+  color: var(--texte-doux);
 }
 
-/* Bulle rouge des cartes obtenues pour la première fois, posée dans le coin haut gauche de la carte */
-.badge-nouveau {
+/* Lueur derrière la carte, à la couleur de sa rareté */
+.scene__lueur {
   position: absolute;
-  top: calc(var(--largeur-carte) * 0.05);
-  left: calc(var(--largeur-carte) * 0.05);
-  z-index: 2;
-  padding: 0.35em 0.7em 0.3em;
+  border-radius: 50%;
+  translate: -50% -50%;
+  filter: blur(34px);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.scene__lueur--visible {
+  opacity: 0.85;
+}
+
+.scene__lueur[data-rang="1"] { background: radial-gradient(closest-side, rgb(255 255 255 / 55%), transparent); }
+.scene__lueur[data-rang="2"] { background: radial-gradient(closest-side, rgb(79 155 255 / 85%), transparent); }
+.scene__lueur[data-rang="3"] { background: radial-gradient(closest-side, rgb(255 79 99 / 85%), transparent); }
+.scene__lueur[data-rang="4"] { background: var(--prisma-conique); }
+.scene__lueur[data-rang="5"] {
+  background: var(--prisma-conique);
+  animation: lueur-z 2.4s ease-in-out infinite;
+}
+
+@keyframes lueur-z {
+  50% { filter: blur(44px) brightness(1.4); scale: 1.08; }
+}
+
+/* « Nouvelle » : pastille rouge au-dessus de la carte */
+.scene__nouvelle,
+.badge-nouveau {
+  padding: 6px 14px 5px;
   border: 2px solid #fff;
   border-radius: 999px;
   background: linear-gradient(180deg, #ff5a52, #d61f2c);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 55%);
+  box-shadow: 0 3px 10px rgb(214 31 44 / 55%), 0 2px 6px rgb(0 0 0 / 50%);
   color: #fff;
-  font: 400 max(9px, calc(var(--largeur-carte) * 0.05)) / 1 var(--police-titre);
-  transform: rotate(-8deg);
+  font: 400 14px / 1 var(--police-titre);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-/* ── Résumé : 3 cartes en haut, 2 en bas, puis « Suivant » ── */
+.scene__nouvelle {
+  position: absolute;
+  z-index: 10;
+  translate: -50% -100%;
+}
+
+.scene__nouvelle[hidden] {
+  display: none;
+}
+
+/* Rareté sous la carte, à sa couleur */
+.scene__rarete {
+  position: absolute;
+  translate: -50% 0;
+  color: var(--texte);
+  font: 400 17px / 1 var(--police-titre);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 60%);
+}
+
+.scene__rarete[data-rang="1"] { color: #d8d8e0; }
+.scene__rarete[data-rang="2"] { color: #7db8ff; }
+.scene__rarete[data-rang="3"] { color: #ff7a8a; }
+
+.scene__rarete[data-rang="4"],
+.scene__rarete[data-rang="5"] {
+  background: var(--prisma);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 60%));
+}
+
+/* « Carte suivante » (blanc) et « Tout révéler » (sombre), côte à côte */
+.scene__boutons {
+  position: absolute;
+  right: 16px;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 66px);
+  left: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.scene__tout-reveler {
+  border: 1px solid var(--bord-clair);
+  background: var(--surface-haute);
+  color: var(--texte);
+}
+
+.scene__tout-reveler[hidden] {
+  display: none;
+}
+
+/* Petit tas des cartes déjà vues, en bas : elles se chevauchent et le tas grandit */
+.scene__tas {
+  --largeur-carte: 36px;
+
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  height: calc(var(--largeur-carte) * 1760 / 1260);
+  translate: -50% 0;
+}
+
+.scene__vignette {
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 55%));
+}
+
+.scene__vignette + .scene__vignette {
+  margin-left: calc(var(--largeur-carte) * -0.45);
+}
+
+/* ── Résumé « Ton ouverture » : 3 cartes en haut, 2 en bas, le bilan, puis « Fermer » ── */
 
 .resume {
-  --largeur-carte: min(118px, calc((100vw - 48px) / 3));
+  --largeur-carte: min(112px, calc((100vw - 48px) / 3));
 
   position: absolute;
   inset: 0;
@@ -185,16 +275,30 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 26px;
   padding: 16px;
   pointer-events: auto;
+}
+
+.resume__titre {
+  color: var(--texte);
+  font: 400 28px / 1 var(--police-titre);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.resume__bilan {
+  color: var(--texte-doux);
+  font: 400 17px / 1 var(--police-titre);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .resume__cartes {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 16px 12px;
+  gap: 26px 12px;
   width: calc(var(--largeur-carte) * 3 + 24px);
 }
 
@@ -205,19 +309,24 @@
 /* Titre « Booster n°X » dans le résumé de 10 boosters */
 .resume__entete {
   color: var(--texte);
-  font: 400 24px / 1 var(--police-titre);
+  font: 400 22px / 1 var(--police-titre);
 }
 
-/* Sur les petites cartes du résumé, le badge déborde du coin pour ne pas cacher le titre */
+/* « Nouvelle » au-dessus de chaque carte du résumé */
 .resume .badge-nouveau {
-  top: -8px;
-  left: -8px;
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 2;
+  padding: 4px 9px 3px;
+  font-size: 10px;
+  translate: -50% 0;
 }
 
 /* Résumé de 10 boosters : chaque booster comme un booster seul (titre, 3 + 2 cartes), à la suite, qui défile */
 .resume--dix {
   justify-content: flex-start;
-  gap: 40px;
+  gap: 34px;
   padding: 64px 16px 20px;
   overflow-y: auto;
   scrollbar-width: none;
@@ -232,10 +341,10 @@
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 22px;
 }
 
-/* « Suivant » reste visible en bas pendant le défilement */
+/* « Fermer » reste visible en bas pendant le défilement */
 .resume--dix .bulle-ouverture {
   position: sticky;
   bottom: 12px;

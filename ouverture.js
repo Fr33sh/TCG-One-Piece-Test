@@ -2,9 +2,9 @@
 // de la ligne entre l'en-tête et l'illustration : la découpe suit grossièrement son tracé, en restant une courbe
 // réaliste, sinon elle se réinitialise. Un petit son (SR) ou des étoiles (SSR) annoncent les cartes rares.
 // À 10 boosters, ouvrir le premier ouvre les suivants un par un, puis chaque booster se dévoile à son tour.
-// Révélation : les cartes arrivent de dos ; un toucher retourne la carte de devant, le suivant la jette vers le
-// coin en haut à gauche ; un appui maintenu
-// écarte la pile pour en voir les bords. La dernière carte (ou « Tout révéler ») mène au résumé.
+// Révélation : les cartes sortent de dos et se retournent une à une, en grand au centre, sur une lueur à la couleur
+// de leur rareté ; « Carte suivante » (ou toucher la carte) range la carte vue dans le petit tas du bas et retourne
+// la suivante. La dernière carte (ou « Tout révéler ») mène au résumé « Ton ouverture ».
 
 const MARGE_DECOUPE = 40; // px : la découpe peut s'écarter d'environ 1 cm au-dessus ou au-dessous de la ligne
 const MARGE_DEPART = 60; // px : tolérance pour poser le doigt au départ
@@ -25,10 +25,7 @@ const coucheOuverture = document.querySelector(".ouverture");
 let phase = "repos"; // "glisser", "sortie", "revelation", "resume"
 let session = null; // { boosters: [{ cartes, nouvelles }], index } : boosters ouverts et booster en cours
 let paquet = null;
-let boutonToutReveler = null;
-let numeroBooster = null;
 let geste = null; // glissement en cours sur le booster
-let manipulation = null; // appui en cours sur la pile
 let enMouvement = false;
 
 const attendre = duree => new Promise(fin => setTimeout(fin, duree));
@@ -351,10 +348,23 @@ async function tracerAutomatiquement(pack) {
   return trace;
 }
 
-// ── 4. Le paquet de cartes ──
+// ── 4. Le paquet de cartes et la scène de révélation ──
+// Scène : compteur « 2/5 » en haut à gauche (et « Booster 3/10 » à droite), la carte en grand au centre sur une
+// lueur à la couleur de sa rareté, « Nouvelle » au-dessus, sa rareté en dessous, les boutons « Carte suivante » et
+// « Tout révéler », et en bas le petit tas des cartes déjà vues, qui grandit à chaque carte.
+
+const RARETES = {
+  1: { nom: "Rang A", symbole: "●" },
+  2: { nom: "Rang S", symbole: "◆" },
+  3: { nom: "Rang SR", symbole: "★" },
+  4: { nom: "Rang SSR", symbole: "★★" },
+  5: { nom: "Rang Z", symbole: "✦" },
+};
+
+let scene = null; // éléments de la scène de révélation (creerScene)
 
 function creerBadgeNouveau() {
-  return element("span", "badge-nouveau", "Nouveau");
+  return element("span", "badge-nouveau", "Nouvelle");
 }
 
 function creerPaquet({ cartes, nouvelles }) {
@@ -362,22 +372,24 @@ function creerPaquet({ cartes, nouvelles }) {
   nouveau.tabIndex = 0;
   nouveau.setAttribute("role", "button");
   nouveau.setAttribute("aria-label", "Carte suivante");
-  // À 10 boosters, les cartes sont un peu plus petites pour laisser la place au numéro du booster
-  const largeurMax = plusieursBoosters() ? Math.min(250, window.innerWidth * 0.64) : Math.min(300, window.innerWidth * 0.8);
-  nouveau.style.setProperty("--largeur-carte", `${Math.min(largeurMax, ((window.innerHeight - 200) * 1260) / 1760)}px`);
+  // La carte prend presque toute la largeur, en laissant la place au texte au-dessus et aux boutons en dessous
+  const largeur = Math.min(290, window.innerWidth * 0.74, ((window.innerHeight - 340) * 1260) / 1760);
+  nouveau.style.setProperty("--largeur-carte", `${largeur}px`);
 
   // La première carte est devant, les suivantes cachées derrière elle
   cartes.forEach((carte, index) => {
     const tirage = element("div", "tirage");
     tirage.style.zIndex = cartes.length - index;
+    tirage.dataset.rang = carte.rang;
+    tirage.dataset.id = carte.id;
+    if (nouvelles[index]) tirage.dataset.nouvelle = "";
+    // Carte Z découverte pour la première fois : sa vidéo passera en plein écran (video-carte.js)
+    if (nouvelles[index] && carte.video) tirage.dataset.video = carte.video;
     const retournable = element("div", "tirage__retournable");
     // La face avant reste masquée tant que la carte montre son dos (voir retournerCarte)
     const avant = element("div", "tirage__face tirage__face--avant");
     avant.style.visibility = "hidden";
     avant.append(creerCarte(carte));
-    if (nouvelles[index]) avant.append(creerBadgeNouveau());
-    // Carte Z découverte pour la première fois : sa vidéo passera en plein écran (video-carte.js)
-    if (nouvelles[index] && carte.video) tirage.dataset.video = carte.video;
     const dos = element("div", "tirage__face tirage__face--dos");
     const image = element("img");
     image.src = "assets/cartes/dos.svg";
@@ -389,10 +401,10 @@ function creerPaquet({ cartes, nouvelles }) {
   });
   rangerPile(nouveau);
 
-  nouveau.addEventListener("pointerdown", appuyer);
-  nouveau.addEventListener("pointermove", deplacer);
-  nouveau.addEventListener("pointerup", relacher);
-  nouveau.addEventListener("pointercancel", relacher);
+  // Toucher la carte revient à appuyer sur « Carte suivante »
+  nouveau.addEventListener("click", () => {
+    if (phase === "revelation" && !enMouvement) passerALaSuivante();
+  });
   nouveau.addEventListener("keydown", evenement => {
     if (evenement.key === "Enter" || evenement.key === " ") {
       evenement.preventDefault();
@@ -402,13 +414,13 @@ function creerPaquet({ cartes, nouvelles }) {
   return nouveau;
 }
 
-// Polices chargées, propriétés ajustées (avant toute mise à l'échelle), paquet centré
+// Polices chargées, propriétés ajustées (avant toute mise à l'échelle), paquet centré un peu au-dessus du milieu
 async function placerPaquet() {
   await document.fonts.ready;
   ajusterProprietes(paquet);
   const hauteur = paquet.offsetHeight;
   const centreX = window.innerWidth / 2;
-  const centreY = window.innerHeight * 0.45;
+  const centreY = Math.max(110 + hauteur / 2, window.innerHeight * 0.43);
   paquet.style.left = `${centreX - paquet.offsetWidth / 2}px`;
   paquet.style.top = `${centreY - hauteur / 2}px`;
   return { hauteur, centreX, centreY };
@@ -416,7 +428,7 @@ async function placerPaquet() {
 
 // La carte de devant passe de dos à face visible. La face avant n'apparaît qu'à mi-chemin (carte de profil) :
 // sinon Safari laisse voir ses textes à travers le dos (ceux qui ont leurs propres effets, comme le nom vertical).
-const DUREE_RETOURNEMENT_CARTE = 650;
+const DUREE_RETOURNEMENT_CARTE = 600;
 
 function retournerCarte(tirage) {
   enMouvement = true;
@@ -445,6 +457,125 @@ async function montrerVideoTirage(video, carte) {
   enMouvement = false;
 }
 
+const cartesRestantes = () => [...paquet.querySelectorAll(".tirage:not(.tirage--rangee)")];
+
+// Pile : chaque carte dépasse de quelques pixels de celle qui est devant elle
+function rangerPile(pile) {
+  pile.querySelectorAll(".tirage:not(.tirage--rangee)").forEach((tirage, rang) => {
+    tirage.style.translate = `${rang * DECALAGE_PILE}px ${rang * DECALAGE_PILE}px`;
+  });
+}
+
+// Les éléments de la scène, créés une fois par ouverture
+function creerScene() {
+  const compteur = element("div", "scene__compteur");
+  const booster = element("div", "scene__booster");
+  const lueur = element("div", "scene__lueur");
+  const nouvelle = element("span", "scene__nouvelle", "Nouvelle");
+  const rarete = element("div", "scene__rarete");
+  const suivante = element("button", "bulle-choix bulle-ouverture scene__suivante", "Carte suivante");
+  suivante.type = "button";
+  const toutReveler = element("button", "bulle-choix bulle-ouverture scene__tout-reveler", "Tout révéler");
+  toutReveler.type = "button";
+  const boutons = element("div", "scene__boutons");
+  boutons.append(suivante, toutReveler);
+  const tas = element("div", "scene__tas");
+
+  suivante.addEventListener("click", () => {
+    if (phase === "revelation" && !enMouvement) passerALaSuivante();
+  });
+  toutReveler.addEventListener("click", async () => {
+    if (phase !== "revelation" || enMouvement) return;
+    // Une carte Z pas encore retournée montre quand même sa vidéo, une fois les cartes révélées
+    const video = preparerVideoTirage(paquet.querySelector(".tirage[data-video]"));
+    if (plusieursBoosters()) await revelerBoosterEnCours();
+    else await afficherResume();
+    if (!video) return;
+    await attendre(700); // le temps que les cartes du résumé apparaissent
+    await montrerVideoTirage(video, coucheOuverture.querySelector(".resume .carte--rang-5"));
+  });
+
+  // La lueur passe sous le paquet
+  coucheOuverture.insertBefore(lueur, coucheOuverture.firstChild);
+  coucheOuverture.append(compteur, booster, nouvelle, rarete, boutons, tas);
+  scene = { compteur, booster, lueur, nouvelle, rarete, suivante, toutReveler, boutons, tas };
+  for (const el of [compteur, booster, boutons, tas]) animer(el, [{ opacity: 0 }, { opacity: 1 }], 350);
+}
+
+// Place la lueur, « Nouvelle » et la rareté autour du paquet
+function placerScene() {
+  const zone = paquet.getBoundingClientRect();
+  const { lueur, nouvelle, rarete } = scene;
+  Object.assign(lueur.style, {
+    left: `${zone.left + zone.width / 2}px`, top: `${zone.top + zone.height / 2}px`,
+    width: `${zone.width * 1.7}px`, height: `${zone.height * 1.45}px`,
+  });
+  nouvelle.style.left = `${zone.left + zone.width / 2}px`;
+  nouvelle.style.top = `${zone.top - 14}px`;
+  rarete.style.left = `${zone.left + zone.width / 2}px`;
+  rarete.style.top = `${zone.bottom + 20}px`;
+}
+
+// Met la scène à jour pour la carte de devant (déjà retournée)
+function decrireCarteCourante() {
+  const pile = cartesRestantes();
+  const tirage = pile[0];
+  const booster = boosterEnCours();
+  const total = booster.cartes.length;
+  const rang = Number(tirage.dataset.rang);
+  scene.compteur.textContent = `${total - pile.length + 1}/${total}`;
+  scene.booster.textContent = plusieursBoosters() ? `Booster ${session.index + 1}/${session.boosters.length}` : "";
+  scene.lueur.dataset.rang = rang;
+  scene.lueur.classList.add("scene__lueur--visible");
+  scene.rarete.dataset.rang = rang;
+  scene.rarete.textContent = `${RARETES[rang].symbole} ${RARETES[rang].nom}`;
+  scene.nouvelle.hidden = !("nouvelle" in tirage.dataset);
+  for (const el of [scene.rarete, ...(scene.nouvelle.hidden ? [] : [scene.nouvelle])]) {
+    animer(el, [{ opacity: 0, scale: "0.8" }, { opacity: 1, scale: "1" }], 300);
+  }
+  // Dernière carte : un seul bouton, « Suivant »
+  const derniere = pile.length === 1;
+  scene.suivante.textContent = derniere ? "Suivant" : "Carte suivante";
+  scene.toutReveler.hidden = derniere;
+}
+
+// Retourne la carte de devant et la décrit ; sa vidéo (carte Z) passe ensuite en plein écran
+async function revelerCarteDevant(video = null) {
+  const tirage = cartesRestantes()[0];
+  scene.rarete.textContent = "";
+  scene.nouvelle.hidden = true;
+  scene.lueur.classList.remove("scene__lueur--visible");
+  await retournerCarte(tirage);
+  decrireCarteCourante();
+  if (video) {
+    await attendre(300);
+    await montrerVideoTirage(video, tirage.querySelector(".tirage__face--avant .carte"));
+  }
+}
+
+// La carte de devant rétrécit et rejoint le petit tas en bas de l'écran
+function rangerDansLeTas(tirage) {
+  const vignette = element("div", "scene__vignette");
+  vignette.append(creerCarte(CARTES.find(carte => carte.id === tirage.dataset.id)));
+  vignette.style.visibility = "hidden";
+  scene.tas.append(vignette);
+  const depart = tirage.getBoundingClientRect();
+  const arrivee = vignette.getBoundingClientRect();
+  tirage.classList.add("tirage--rangee");
+  rangerPile(paquet);
+  const dx = arrivee.left + arrivee.width / 2 - (depart.left + depart.width / 2);
+  const dy = arrivee.top + arrivee.height / 2 - (depart.top + depart.height / 2);
+  const echelle = arrivee.width / depart.width;
+  return animer(tirage, [
+    { transform: "translate(0px, 0px) scale(1)" },
+    { transform: `translate(${dx}px, ${dy}px) scale(${echelle})` },
+  ], 480, { courbe: "cubic-bezier(0.55, 0, 0.3, 1)" }).then(() => {
+    tirage.remove();
+    vignette.style.visibility = "";
+    animer(vignette, [{ scale: "1.25" }, { scale: "1" }], 200);
+  });
+}
+
 // Dix boosters : le paquet du booster suivant arrive de dos au centre
 async function presenterBooster(index) {
   phase = "sortie";
@@ -454,117 +585,38 @@ async function presenterBooster(index) {
     coucheOuverture.append(paquet);
   }
   await placerPaquet();
-  afficherNumeroBooster();
   paquet.style.visibility = "visible";
+  if (scene) scene.tas.replaceChildren();
   jouerSortieCartes(0.5);
   await animer(paquet, [{ opacity: 0, transform: "translateY(60px) scale(0.85)" }, { opacity: 1, transform: "none" }], 400);
   commencerRevelation();
 }
 
-// « Booster n°X », à droite des cartes
-function afficherNumeroBooster() {
-  if (!numeroBooster) {
-    numeroBooster = element("div", "numero-booster");
-    coucheOuverture.append(numeroBooster);
-  }
-  numeroBooster.innerHTML = `<span>Booster</span><strong>n°${session.index + 1}</strong>`;
-  numeroBooster.style.left = `${paquet.offsetLeft + paquet.offsetWidth + 10}px`;
-  numeroBooster.style.top = `${paquet.offsetTop + paquet.offsetHeight / 2}px`;
-  animer(numeroBooster, [{ opacity: 0, scale: "0.7" }, { opacity: 1, scale: "1" }], 300);
-}
-
-function commencerRevelation() {
-  // Bulle « Tout révéler », sous la pile
-  if (!boutonToutReveler) {
-    boutonToutReveler = element("button", "bulle-choix bulle-ouverture bulle-tout-reveler", "Tout révéler");
-    boutonToutReveler.type = "button";
-    boutonToutReveler.addEventListener("click", async () => {
-      if (phase !== "revelation" || enMouvement) return;
-      // Une carte Z pas encore retournée montre quand même sa vidéo, une fois les cartes révélées
-      const video = preparerVideoTirage(paquet.querySelector(".tirage[data-video]"));
-      if (plusieursBoosters()) await revelerBoosterEnCours();
-      else await afficherResume();
-      if (!video) return;
-      await attendre(700); // le temps que les cartes du résumé apparaissent
-      await montrerVideoTirage(video, coucheOuverture.querySelector(".resume .carte--rang-5"));
-    });
-    coucheOuverture.append(boutonToutReveler);
-    animer(boutonToutReveler, [{ opacity: 0, translate: "-50% 12px" }, { opacity: 1, translate: "-50% 0" }], 350);
-  }
+// La scène s'installe et la première carte se retourne d'elle-même
+async function commencerRevelation() {
+  if (!scene) creerScene();
+  placerScene();
   phase = "revelation";
   paquet.focus({ preventScroll: true });
-}
-
-const cartesRestantes = () => [...paquet.querySelectorAll(".tirage:not(.tirage--jetee)")];
-
-// Pile : chaque carte dépasse de quelques pixels de celle qui est devant elle
-function rangerPile(pile) {
-  pile.querySelectorAll(".tirage:not(.tirage--jetee)").forEach((tirage, rang) => {
-    tirage.style.translate = `${rang * DECALAGE_PILE}px ${rang * DECALAGE_PILE}px`;
-  });
+  await revelerCarteDevant();
 }
 
 // ── 5. Les cartes se dévoilent une à une ──
 
-function appuyer(evenement) {
-  if (phase !== "revelation" || enMouvement) return;
-  manipulation = { x: evenement.clientX, y: evenement.clientY, debut: performance.now(), pointeur: evenement.pointerId, bouge: false };
-  paquet.setPointerCapture(evenement.pointerId);
-}
-
-// Toute la pile suit le doigt en s'écartant : la carte de devant bouge le plus, celle du fond le moins,
-// si bien que les bords de chaque carte apparaissent
-function deplacer(evenement) {
-  if (!manipulation || evenement.pointerId !== manipulation.pointeur) return;
-  const dx = evenement.clientX - manipulation.x;
-  const dy = evenement.clientY - manipulation.y;
-  if (Math.hypot(dx, dy) > 6) manipulation.bouge = true;
-  if (!manipulation.bouge) return;
-  const limite = paquet.offsetWidth * 0.22;
-  const freiner = distance => limite * Math.tanh(distance / (limite * 1.5));
-  const fx = freiner(dx);
-  const fy = freiner(dy);
-  const pile = cartesRestantes();
-  pile.forEach((carte, rang) => {
-    const part = pile.length === 1 ? 1 : 0.25 + (0.75 * (pile.length - 1 - rang)) / (pile.length - 1);
-    carte.style.transform = `translate(${fx * part}px, ${fy * part}px) rotate(${fx * part * 0.05}deg)`;
-  });
-}
-
-function relacher(evenement) {
-  if (!manipulation || evenement.pointerId !== manipulation.pointeur) return;
-  const { bouge, debut } = manipulation;
-  manipulation = null;
-  if (evenement.type === "pointerup" && !bouge && performance.now() - debut < 350) {
-    passerALaSuivante();
-    return;
-  }
-  // La pile se resserre
-  for (const carte of cartesRestantes()) {
-    if (carte.style.transform) animer(carte, [{ transform: carte.style.transform }, { transform: "translate(0px, 0px) rotate(0deg)" }], 300);
-  }
-}
-
-// Toucher la carte de devant : si elle est de dos, elle se retourne ; sinon elle est jetée. La dernière mène
-// au booster suivant, ou au résumé.
+// « Carte suivante » (ou toucher la carte) : la carte vue rejoint le tas, la suivante se retourne.
+// La dernière mène au booster suivant, ou au résumé.
 async function passerALaSuivante() {
   const pile = cartesRestantes();
-  if (!pile[0].classList.contains("tirage--retournee")) {
-    const video = preparerVideoTirage(pile[0]);
-    const retournement = retournerCarte(pile[0]);
-    if (video) {
-      // La carte Z se retourne, on la voit un instant, puis sa vidéo passe en plein écran
-      await retournement;
-      enMouvement = true;
-      await attendre(300);
-      await montrerVideoTirage(video, pile[0].querySelector(".tirage__face--avant .carte"));
-    }
-  } else if (pile.length > 1) {
-    jeter(pile[0]);
+  if (pile.length > 1) {
+    enMouvement = true;
+    // Vidéo de la carte suivante (carte Z) : préparée pendant ce toucher, pour avoir le son
+    const video = preparerVideoTirage(pile[1]);
+    rangerDansLeTas(pile[0]);
+    await attendre(180);
+    await revelerCarteDevant(video);
   } else if (session.index < session.boosters.length - 1) {
     phase = "sortie";
-    jeter(pile[0]);
-    await attendre(450);
+    await rangerDansLeTas(pile[0]);
     paquet.remove();
     presenterBooster(session.index + 1);
   } else {
@@ -572,20 +624,7 @@ async function passerALaSuivante() {
   }
 }
 
-// La carte part vers le coin en haut à gauche, comme jetée hors de l'écran
-function jeter(carte) {
-  enMouvement = true;
-  carte.classList.add("tirage--jetee");
-  rangerPile(paquet);
-  const cadre = carte.getBoundingClientRect();
-  animer(carte, [
-    { transform: carte.style.transform || "translate(0px, 0px) rotate(0deg)" },
-    { transform: `translate(${-(cadre.right + 60)}px, ${-(cadre.bottom + 60)}px) rotate(-30deg)` },
-  ], 450, { courbe: "cubic-bezier(0.5, 0, 0.75, 0.4)" }).then(() => carte.remove());
-  setTimeout(() => { enMouvement = false; }, 250);
-}
-
-// ── 6. Résumé : chaque booster en 3 + 2 cartes (les 10 boosters à la suite) ; puis « Suivant » ──
+// ── 6. Résumé « Ton ouverture » : chaque booster en 3 + 2 cartes (les 10 boosters à la suite) ; puis « Fermer » ──
 
 function creerPlaceResume(carte, nouvelle) {
   const place = element("div", "resume__carte");
@@ -602,7 +641,7 @@ function creerCartesBooster({ cartes, nouvelles }) {
 }
 
 function creerBoutonSuivant(action) {
-  const suivant = element("button", "bulle-choix bulle-ouverture", "Suivant");
+  const suivant = element("button", "bulle-choix bulle-ouverture", "Fermer");
   suivant.type = "button";
   suivant.addEventListener("click", action);
   return suivant;
@@ -619,7 +658,7 @@ function faireApparaitre(blocs, suivant) {
 // au booster suivant (ou au résumé des 10 après le dernier)
 async function revelerBoosterEnCours() {
   if (session.index === session.boosters.length - 1) {
-    afficherResume();
+    await afficherResume();
     return;
   }
   phase = "sortie";
@@ -630,37 +669,42 @@ async function revelerBoosterEnCours() {
 
 async function afficherResume() {
   phase = "resume";
-  for (const el of [boutonToutReveler, numeroBooster]) {
-    if (el) animer(el, [{ opacity: 1 }, { opacity: 0 }], 250);
-  }
+  const elementsScene = scene ? [scene.compteur, scene.booster, scene.lueur, scene.nouvelle, scene.rarete, scene.boutons, scene.tas] : [];
+  for (const el of elementsScene) animer(el, [{ opacity: 1 }, { opacity: 0 }], 250);
   if (paquet.isConnected) await animer(paquet, [{ opacity: 1, scale: "1" }, { opacity: 0, scale: "0.92" }], 300);
   coucheOuverture.replaceChildren();
-  boutonToutReveler = null;
-  numeroBooster = null;
+  scene = null;
 
   const resume = element("div", "resume");
   const blocs = [];
+  const titre = element("h2", "resume__titre", "Ton ouverture");
   if (plusieursBoosters()) {
     resume.classList.add("resume--dix");
     session.boosters.forEach((booster, index) => {
       const bloc = element("section", "resume__booster");
-      bloc.append(element("h2", "resume__entete", `Booster n°${index + 1}`), creerCartesBooster(booster));
+      bloc.append(element("h3", "resume__entete", `Booster n°${index + 1}`), creerCartesBooster(booster));
       blocs.push(bloc);
     });
-    resume.append(...blocs);
   } else {
     const cartesResume = creerCartesBooster(boosterEnCours());
     blocs.push(...cartesResume.children);
-    resume.append(cartesResume);
+    blocs.unshift(cartesResume);
   }
+  const nombreNouvelles = session.boosters.reduce((total, booster) => total + booster.nouvelles.filter(Boolean).length, 0);
+  const bilan = element("p", "resume__bilan", nombreNouvelles
+    ? `${nombreNouvelles} nouvelle${nombreNouvelles > 1 ? "s" : ""} carte${nombreNouvelles > 1 ? "s" : ""}`
+    : "Aucune nouvelle carte");
 
   const suivant = creerBoutonSuivant(terminerOuverture);
-  resume.append(suivant);
+  if (plusieursBoosters()) resume.append(titre, bilan, ...blocs, suivant);
+  else resume.append(titre, blocs[0], bilan, suivant);
   coucheOuverture.append(resume);
   ajusterProprietes(resume);
 
-  // Les cartes (ou les boosters) apparaissent l'un après l'autre
-  faireApparaitre(blocs, suivant);
+  // Les cartes (ou les boosters) apparaissent l'une après l'autre
+  animer(titre, [{ opacity: 0, translate: "0 -10px" }, { opacity: 1, translate: "0 0" }], 350);
+  faireApparaitre(plusieursBoosters() ? blocs : blocs.slice(1), suivant);
+  animer(bilan, [{ opacity: 0 }, { opacity: 1 }], 300, { delai: 450 });
 }
 
 // ── 7. Retour au booster et aux bulles ──
@@ -671,9 +715,7 @@ function terminerOuverture() {
   coucheOuverture.hidden = true;
   session = null;
   paquet = null;
-  boutonToutReveler = null;
-  numeroBooster = null;
-  manipulation = null;
+  scene = null;
   enMouvement = false;
 
   const booster = zoneBooster.querySelector(".booster");
