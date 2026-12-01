@@ -171,7 +171,10 @@ export class Social extends DurableObject {
     if (dejaVote) {
       this.sql.exec("DELETE FROM votes_cadres WHERE compte = ? AND cadre = ?", moi.id, cadre);
     } else {
-      const dansCategorie = this.sql.exec("SELECT COUNT(*) AS n FROM votes_cadres WHERE compte = ? AND categorie = ?", moi.id, categorie).one().n;
+      // Seuls comptent les votes pour des cadres encore au catalogue
+      const catalogue = await this.catalogueCadres();
+      const dansCategorie = this.sql.exec("SELECT cadre FROM votes_cadres WHERE compte = ? AND categorie = ?", moi.id, categorie)
+        .toArray().filter(ligne => catalogue.has(ligne.cadre)).length;
       if (dansCategorie >= MAX_VOTES_CATEGORIE) throw new ErreurJeu(`Tu as déjà voté pour ${MAX_VOTES_CATEGORIE} cadres de cette catégorie : retire un vote pour en donner un autre.`);
       this.sql.exec("INSERT INTO votes_cadres (compte, cadre, categorie, cree) VALUES (?, ?, ?, ?)", moi.id, cadre, categorie, Date.now());
     }

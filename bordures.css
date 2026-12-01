@@ -1,6 +1,5 @@
 /* Bordures de cartes à acheter dans la Boutique (catalogue : bordures.js). Elles remplacent le cadre « Noir
    lumineux » de carte.css : le fond de .carte fait le cadre extérieur, --lisere le filet intérieur, --halo la lueur. */
-
 /* Prisma vivant : l'arc-en-ciel défile autour de la carte, filet blanc */
 .carte.bordure--prisma-vivant {
   background: linear-gradient(120deg, #ff7eb6, #ffb86b, #fff07a, #7dffc4, #7cc8ff, #b98cff, #ff7eb6) 0 0 / 300% 300%;
@@ -59,16 +58,6 @@
   box-shadow: 0 0 calc(var(--u) * 24) #a6ff00;
 }
 
-/* Lave : roche noire et coulées incandescentes */
-.carte.bordure--lave {
-  background:
-    radial-gradient(ellipse, #ffb300 0 10%, #ff5a00 25%, transparent 50%) 0 0 / calc(var(--u) * 140) calc(var(--u) * 110),
-    radial-gradient(ellipse, #ff7a00 0 12%, #c62800 30%, transparent 50%) calc(var(--u) * 70) calc(var(--u) * 55) / calc(var(--u) * 140) calc(var(--u) * 110),
-    linear-gradient(#1a0a05, #2a0f05);
-  --lisere: #ff8a1f;
-  --halo: 0 0 calc(var(--u) * 55) rgb(255 90 0 / 45%);
-}
-
 /* Améthyste taillée en facettes */
 .carte.bordure--amethyste {
   background: conic-gradient(from 20deg, #3a0f6b, #9a5be0, #2a0a52, #b98cf5, #3a0f6b, #7d3fd6, #1f0845, #a77af0, #3a0f6b);
@@ -81,12 +70,6 @@
   background: conic-gradient(from 20deg, #6b0a1a, #e03a55, #520814, #f5607a, #6b0a1a, #c8243f, #45060f, #f04d68, #6b0a1a);
   --lisere: linear-gradient(180deg, #ffe3e8, #ff7a8f);
   --halo: 0 0 calc(var(--u) * 55) rgb(240 50 80 / 45%);
-}
-
-/* Pastel : rayures douces arc-en-ciel, filet blanc */
-.carte.bordure--pastel {
-  background: repeating-linear-gradient(135deg, #ffd1e8 0 calc(var(--u) * 20), #fff3c4 calc(var(--u) * 20) calc(var(--u) * 40), #d4f8e8 calc(var(--u) * 40) calc(var(--u) * 60), #d6e9ff calc(var(--u) * 60) calc(var(--u) * 80), #e8dcff calc(var(--u) * 80) calc(var(--u) * 100));
-  --lisere: #fff;
 }
 
 /* Céleste : or en mouvement, filet doré */
@@ -132,56 +115,19 @@
   animation: bordure-monte 2s linear infinite, bordure-halo-violet 2.5s ease-in-out infinite;
 }
 
-/* Sceau impérial : laque rouge, double filet et coins d'or */
-.carte.bordure--sceau-imperial {
-  position: relative;
-  background: linear-gradient(160deg, #c21a24, #5a060c);
-  --lisere: linear-gradient(180deg, #ffe7a0, #c08a1e);
-  box-shadow: inset 0 0 0 calc(var(--u) * 13) #7a0a12, inset 0 0 0 calc(var(--u) * 18) #f0c75a, 0 calc(var(--u) * 20) calc(var(--u) * 50) rgb(0 0 0 / 45%), 0 0 calc(var(--u) * 70) rgb(240 180 60 / 55%);
-}
-
-.carte.bordure--sceau-imperial::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(circle at 0 0, #f5d77a 0 calc(var(--u) * 70), #b8861e calc(var(--u) * 70) calc(var(--u) * 74), transparent calc(var(--u) * 75)),
-    radial-gradient(circle at 100% 0, #f5d77a 0 calc(var(--u) * 70), #b8861e calc(var(--u) * 70) calc(var(--u) * 74), transparent calc(var(--u) * 75)),
-    radial-gradient(circle at 0 100%, #f5d77a 0 calc(var(--u) * 70), #b8861e calc(var(--u) * 70) calc(var(--u) * 74), transparent calc(var(--u) * 75)),
-    radial-gradient(circle at 100% 100%, #f5d77a 0 calc(var(--u) * 70), #b8861e calc(var(--u) * 70) calc(var(--u) * 74), transparent calc(var(--u) * 75));
-}
-
-.carte.bordure--sceau-imperial .carte__cadre {
-  position: relative;
-}
-
 /* ── Outils communs aux cadres suivants ── */
-
 @property --angle-bordure {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
 
-@property --neon-bordure {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3ff0ff;
-}
-
 /* Calque d'effets (particules, rayons) posé sur le cadre, sous la carte elle-même */
-.carte.bordure--lucioles,
-.carte.bordure--sakura,
-.carte.bordure--braises,
-.carte.bordure--supernova {
+.carte.bordure--sakura {
   position: relative;
 }
 
-.carte.bordure--lucioles::before,
-.carte.bordure--sakura::before,
-.carte.bordure--braises::before,
-.carte.bordure--supernova::before {
+.carte.bordure--sakura::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -189,10 +135,7 @@
   pointer-events: none;
 }
 
-.carte.bordure--lucioles .carte__cadre,
-.carte.bordure--sakura .carte__cadre,
-.carte.bordure--braises .carte__cadre,
-.carte.bordure--supernova .carte__cadre {
+.carte.bordure--sakura .carte__cadre {
   position: relative;
 }
 
@@ -202,35 +145,8 @@
   50% { box-shadow: 0 calc(var(--u) * 20) calc(var(--u) * 50) rgb(0 0 0 / 45%), 0 0 calc(var(--u) * 110) var(--lueur); }
 }
 
-@keyframes bordure-tourne { to { --angle-bordure: 360deg; } }
-
-/* ── Non animé ── */
-
-/* Vitrail : verre coloré serti de plomb */
-.carte.bordure--vitrail {
-  background:
-    repeating-linear-gradient(60deg, #111 0 calc(var(--u) * 5), transparent calc(var(--u) * 5) calc(var(--u) * 70)),
-    repeating-linear-gradient(-60deg, #111 0 calc(var(--u) * 5), transparent calc(var(--u) * 5) calc(var(--u) * 70)),
-    repeating-linear-gradient(0deg, #111 0 calc(var(--u) * 5), transparent calc(var(--u) * 5) calc(var(--u) * 60)),
-    conic-gradient(from 10deg, #c62840, #e8a020, #2f9a5a, #2a6fd0, #7a3fc0, #c62840, #e8a020, #2a6fd0, #c62840);
-  --lisere: #111;
-  --halo: 0 0 calc(var(--u) * 40) rgb(255 200 120 / 30%);
-}
-
-/* ── Petite animation ── */
-
-/* Lucioles : petites lumières qui s'allument et s'éteignent */
-.carte.bordure--lucioles {
-  background: linear-gradient(160deg, #0f2a1c, #05110a);
-  --lisere: #c8ff9a;
-  --halo: 0 0 calc(var(--u) * 40) rgb(200 255 120 / 30%);
-}
-
-.carte.bordure--lucioles::before {
-  background:
-    radial-gradient(circle, #f4ff8a 0 calc(var(--u) * 4), rgb(220 255 100 / 40%) calc(var(--u) * 7), transparent calc(var(--u) * 12)) 0 0 / calc(var(--u) * 110) calc(var(--u) * 130),
-    radial-gradient(circle, #e2ff6a 0 calc(var(--u) * 3), rgb(220 255 100 / 30%) calc(var(--u) * 6), transparent calc(var(--u) * 10)) calc(var(--u) * 55) calc(var(--u) * 70) / calc(var(--u) * 110) calc(var(--u) * 130);
-  animation: bordure-scintille 3.5s ease-in-out infinite;
+@keyframes bordure-tourne {
+ to { --angle-bordure: 360deg; }
 }
 
 /* Sakura : pétales qui tombent en biais */
@@ -251,26 +167,7 @@
   to { background-position: calc(var(--u) * 100) calc(var(--u) * 200), calc(var(--u) * 130) calc(var(--u) * 200); }
 }
 
-/* Braises : étincelles qui montent et scintillent */
-.carte.bordure--braises {
-  background: linear-gradient(0deg, #3a1208, #120604);
-  --lisere: #ff9a3c;
-  --halo: 0 0 calc(var(--u) * 45) rgb(255 120 40 / 35%);
-}
-
-.carte.bordure--braises::before {
-  background:
-    radial-gradient(circle, #ffd27a 0 calc(var(--u) * 3), rgb(255 120 40 / 50%) calc(var(--u) * 5), transparent calc(var(--u) * 8)) 0 0 / calc(var(--u) * 70) calc(var(--u) * 110),
-    radial-gradient(circle, #ff8a3c 0 calc(var(--u) * 2), transparent calc(var(--u) * 5)) calc(var(--u) * 35) calc(var(--u) * 50) / calc(var(--u) * 70) calc(var(--u) * 110);
-  animation: bordure-braises 7s linear infinite, bordure-scintille 2.4s ease-in-out infinite;
-}
-
-@keyframes bordure-braises {
-  to { background-position: calc(var(--u) * 10) calc(var(--u) * -220), calc(var(--u) * 25) calc(var(--u) * -170); }
-}
-
 /* ── Animation classique ── */
-
 /* Océan : vagues japonaises qui défilent */
 .carte.bordure--ocean {
   --vague: radial-gradient(circle at 50% 100%, #0d3a70 0 calc(var(--u) * 12), #4f9bdc calc(var(--u) * 12) calc(var(--u) * 16), #1b5fa8 calc(var(--u) * 16) calc(var(--u) * 28), #4f9bdc calc(var(--u) * 28) calc(var(--u) * 32), #0d3a70 calc(var(--u) * 32) calc(var(--u) * 40), transparent calc(var(--u) * 40));
@@ -285,71 +182,6 @@
 
 @keyframes bordure-vagues {
   to { background-position: calc(var(--u) * 160) 0, calc(var(--u) * 200) calc(var(--u) * 20), 0 0; }
-}
-
-/* Néon arc-en-ciel : la lueur change de couleur */
-.carte.bordure--neon {
-  background: #07070b;
-  --lisere: var(--neon-bordure);
-  box-shadow: 0 calc(var(--u) * 20) calc(var(--u) * 50) rgb(0 0 0 / 45%), 0 0 calc(var(--u) * 30) var(--neon-bordure), 0 0 calc(var(--u) * 90) var(--neon-bordure);
-  animation: bordure-neon 6s linear infinite;
-}
-
-.carte.bordure--neon .carte__cadre {
-  box-shadow: 0 0 calc(var(--u) * 24) var(--neon-bordure);
-}
-
-@keyframes bordure-neon {
-  0%, 100% { --neon-bordure: #3ff0ff; }
-  25% { --neon-bordure: #b98cff; }
-  50% { --neon-bordure: #ff4fd8; }
-  75% { --neon-bordure: #a6ff00; }
-}
-
-/* Pluie numérique : traînées vertes qui tombent */
-.carte.bordure--pluie-numerique {
-  background:
-    linear-gradient(180deg, transparent 0 55%, rgb(80 255 120 / 85%) 96%, #d8ffe0 100%) 0 0 / calc(var(--u) * 14) calc(var(--u) * 90),
-    linear-gradient(180deg, transparent 0 65%, rgb(80 255 120 / 60%) 100%) calc(var(--u) * 7) calc(var(--u) * 40) / calc(var(--u) * 14) calc(var(--u) * 120),
-    #021006;
-  --lisere: #50ff78;
-  --halo: 0 0 calc(var(--u) * 45) rgb(80 255 120 / 35%);
-  animation: bordure-code 2.2s linear infinite;
-}
-
-@keyframes bordure-code {
-  to { background-position: 0 calc(var(--u) * 180), calc(var(--u) * 7) calc(var(--u) * 280), 0 0; }
-}
-
-/* Courant électrique : filet rayé qui court autour de la carte */
-.carte.bordure--courant {
-  background: linear-gradient(160deg, #0a1a4a, #050b1f);
-  --halo: 0 0 calc(var(--u) * 50) rgb(124 200 255 / 45%);
-}
-
-.carte.bordure--courant .carte__cadre {
-  padding: calc(var(--u) * 13);
-  background: repeating-linear-gradient(135deg, #7cc8ff 0 calc(var(--u) * 10), #0a1a40 calc(var(--u) * 10) calc(var(--u) * 30));
-  animation: bordure-courant 0.9s linear infinite;
-}
-
-@keyframes bordure-courant {
-  to { background-position: calc(var(--u) * 42.43) 0; }
-}
-
-/* ── Grosse animation ── */
-
-/* Supernova : rayons dorés qui tournent, éclat qui pulse */
-.carte.bordure--supernova {
-  background: radial-gradient(circle, #fff 0, #ffe39a 30%, #ff8a3c 60%, #6a1a8a 90%);
-  --lisere: #fff;
-  --lueur: rgb(255 210 120 / 85%);
-  animation: bordure-pulse 1.2s ease-in-out infinite;
-}
-
-.carte.bordure--supernova::before {
-  background: repeating-conic-gradient(from var(--angle-bordure), rgb(255 255 255 / 75%) 0 5deg, transparent 5deg 15deg);
-  animation: bordure-tourne 3s linear infinite;
 }
 
 /* Magma : lave qui coule vite, lueur qui gronde */
@@ -391,30 +223,10 @@
   80% { background-position: 0 calc(var(--u) * 24); box-shadow: 0 0 calc(var(--u) * 60) rgb(255 42 106 / 60%); }
 }
 
-/* Feu de glace : flammes bleues rapides */
-.carte.bordure--feu-de-glace {
-  background: linear-gradient(0deg, #e6fbff, #5fd8ff 25%, #1450c8 50%, #5fd8ff 75%, #e6fbff) 0 0 / 100% 200%;
-  --lisere: #e6fbff;
-  --lueur: rgb(95 216 255 / 85%);
-  animation: bordure-monte 1.3s linear infinite, bordure-pulse 1.3s ease-in-out infinite;
-}
-
-/* ── Série 3 ── */
-
-@property --rayon-bordure {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-.carte.bordure--bulles,
-.carte.bordure--feuilles,
 .carte.bordure--poussiere-or {
   position: relative;
 }
 
-.carte.bordure--bulles::before,
-.carte.bordure--feuilles::before,
 .carte.bordure--poussiere-or::before {
   content: "";
   position: absolute;
@@ -423,21 +235,8 @@
   pointer-events: none;
 }
 
-.carte.bordure--bulles .carte__cadre,
-.carte.bordure--feuilles .carte__cadre,
 .carte.bordure--poussiere-or .carte__cadre {
   position: relative;
-}
-
-/* Automne : feuilles rousses sur fond orangé (non animé) */
-.carte.bordure--automne {
-  background:
-    radial-gradient(ellipse calc(var(--u) * 22) calc(var(--u) * 12), #ffcf4a 90%, transparent) 0 0 / calc(var(--u) * 90) calc(var(--u) * 90),
-    radial-gradient(ellipse calc(var(--u) * 14) calc(var(--u) * 20), #e2401c 90%, transparent) calc(var(--u) * 45) calc(var(--u) * 40) / calc(var(--u) * 90) calc(var(--u) * 90),
-    radial-gradient(ellipse calc(var(--u) * 16) calc(var(--u) * 10), #a8361a 90%, transparent) calc(var(--u) * 20) calc(var(--u) * 65) / calc(var(--u) * 90) calc(var(--u) * 90),
-    linear-gradient(160deg, #e8882c, #8a2c12);
-  --lisere: #fff1d6;
-  --halo: 0 0 calc(var(--u) * 40) rgb(230 120 40 / 35%);
 }
 
 /* Origami : papier blanc plié, filet noir (non animé) */
@@ -446,42 +245,6 @@
     conic-gradient(from 45deg at 50% 50%, #ffffff 0 25%, #e9e9ef 0 50%, #f6f6f9 0 75%, #dcdce4 0) 0 0 / calc(var(--u) * 120) calc(var(--u) * 120),
     #f2f2f6;
   --lisere: #1a1a1f;
-}
-
-/* Bulles qui remontent doucement (petite animation) */
-.carte.bordure--bulles {
-  background: linear-gradient(180deg, #0f6a78, #06303a);
-  --lisere: #d6fbff;
-  --halo: 0 0 calc(var(--u) * 40) rgb(80 220 240 / 30%);
-}
-
-.carte.bordure--bulles::before {
-  background:
-    radial-gradient(circle, transparent calc(var(--u) * 6), rgb(220 250 255 / 85%) calc(var(--u) * 7), transparent calc(var(--u) * 9)) 0 0 / calc(var(--u) * 80) calc(var(--u) * 120),
-    radial-gradient(circle, transparent calc(var(--u) * 3), rgb(220 250 255 / 70%) calc(var(--u) * 4), transparent calc(var(--u) * 6)) calc(var(--u) * 40) calc(var(--u) * 60) / calc(var(--u) * 80) calc(var(--u) * 120);
-  animation: bordure-bulles 8s linear infinite;
-}
-
-@keyframes bordure-bulles {
-  to { background-position: calc(var(--u) * 10) calc(var(--u) * -240), calc(var(--u) * 30) calc(var(--u) * -180); }
-}
-
-/* Feuilles d'automne qui tombent en tournoyant (petite animation) */
-.carte.bordure--feuilles {
-  background: linear-gradient(160deg, #3a2418, #1a0e08);
-  --lisere: #ffb04a;
-}
-
-.carte.bordure--feuilles::before {
-  background:
-    radial-gradient(ellipse calc(var(--u) * 10) calc(var(--u) * 6), #ff8a2a 90%, transparent) 0 0 / calc(var(--u) * 110) calc(var(--u) * 110),
-    radial-gradient(ellipse calc(var(--u) * 7) calc(var(--u) * 10), #e2401c 90%, transparent) calc(var(--u) * 55) calc(var(--u) * 45) / calc(var(--u) * 110) calc(var(--u) * 110),
-    radial-gradient(ellipse calc(var(--u) * 8) calc(var(--u) * 5), #ffcf4a 90%, transparent) calc(var(--u) * 25) calc(var(--u) * 80) / calc(var(--u) * 110) calc(var(--u) * 110);
-  animation: bordure-feuilles 10s linear infinite;
-}
-
-@keyframes bordure-feuilles {
-  to { background-position: calc(var(--u) * -110) calc(var(--u) * 220), calc(var(--u) * -55) calc(var(--u) * 265), calc(var(--u) * -85) calc(var(--u) * 300); }
 }
 
 /* Poussière d'or : paillettes d'or qui scintillent sur du noir (petite animation) */
@@ -503,72 +266,6 @@
   animation: bordure-scintille 2.2s ease-in-out infinite;
 }
 
-/* Écailles de dragon : vertes et or, qui glissent (animation classique) */
-.carte.bordure--ecailles {
-  --ecaille: radial-gradient(circle at 50% 0, #1f8a4a 0 calc(var(--u) * 18), #f0d27a calc(var(--u) * 18) calc(var(--u) * 21), #0e4a26 calc(var(--u) * 21) calc(var(--u) * 26), transparent calc(var(--u) * 26));
-  background:
-    var(--ecaille) 0 0 / calc(var(--u) * 50) calc(var(--u) * 30),
-    var(--ecaille) calc(var(--u) * 25) calc(var(--u) * 15) / calc(var(--u) * 50) calc(var(--u) * 30),
-    #0e4a26;
-  --lisere: linear-gradient(180deg, #fbe39a, #b8861e);
-  --halo: 0 0 calc(var(--u) * 40) rgb(60 190 110 / 35%);
-  animation: bordure-ecailles 3s linear infinite;
-}
-
-@keyframes bordure-ecailles {
-  to { background-position: 0 calc(var(--u) * 60), calc(var(--u) * 25) calc(var(--u) * 75), 0 0; }
-}
-
-/* Onde de choc : anneaux de feu qui explosent du centre, lueur qui claque (grosse animation) */
-.carte.bordure--onde-de-choc {
-  background: repeating-radial-gradient(circle at 50% 50%, #1a0602 calc(var(--rayon-bordure)), #ffd27a calc(var(--rayon-bordure) + var(--u) * 6), #ff5a00 calc(var(--rayon-bordure) + var(--u) * 14), #1a0602 calc(var(--rayon-bordure) + var(--u) * 30));
-  --lisere: #fff3d6;
-  --lueur: rgb(255 140 40 / 90%);
-  animation: bordure-choc 0.6s linear infinite, bordure-pulse 0.6s ease-in-out infinite;
-}
-
-@keyframes bordure-choc {
-  to { --rayon-bordure: calc(var(--u) * 30); }
-}
-
-/* Tornade : vent gris et blanc qui tourne à toute vitesse (grosse animation) */
-.carte.bordure--tornade {
-  background: repeating-conic-gradient(from var(--angle-bordure), #f2f2f6 0 8deg, #6a6a76 8deg 20deg, #2a2a32 20deg 30deg, #b9b9c4 30deg 40deg);
-  --lisere: #fff;
-  --lueur: rgb(220 225 240 / 70%);
-  animation: bordure-tourne 0.9s linear infinite, bordure-pulse 0.9s ease-in-out infinite;
-}
-
-/* ── Série 4 ── */
-
-/* Reflets d'eau : la lumière ondule comme au fond d'une piscine (petite animation) */
-.carte.bordure--reflets-eau {
-  position: relative;
-  background: linear-gradient(160deg, #1fa3b3, #0a5a6e);
-  --lisere: #e6feff;
-  --halo: 0 0 calc(var(--u) * 40) rgb(80 220 240 / 30%);
-}
-
-.carte.bordure--reflets-eau::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(ellipse calc(var(--u) * 30) calc(var(--u) * 10), rgb(255 255 255 / 55%), transparent 70%) 0 0 / calc(var(--u) * 90) calc(var(--u) * 60),
-    radial-gradient(ellipse calc(var(--u) * 12) calc(var(--u) * 26), rgb(220 255 255 / 45%), transparent 70%) calc(var(--u) * 40) calc(var(--u) * 30) / calc(var(--u) * 80) calc(var(--u) * 90);
-  pointer-events: none;
-  animation: bordure-reflets 7s ease-in-out infinite alternate;
-}
-
-.carte.bordure--reflets-eau .carte__cadre {
-  position: relative;
-}
-
-@keyframes bordure-reflets {
-  to { background-position: calc(var(--u) * 45) calc(var(--u) * 30), calc(var(--u) * -40) calc(var(--u) * 75); }
-}
-
 /* Cristal Anima : facettes noires, filet prisma, éclat qui traverse (animation classique) */
 .carte.bordure--cristal {
   background:
@@ -587,23 +284,7 @@
   65%, 100% { background-position: -150% 0, 0 0, 0 0, 0 0, 0 0; }
 }
 
-/* Hyperespace : traînées d'étoiles qui jaillissent du centre à toute vitesse (grosse animation) */
-.carte.bordure--hyperespace {
-  background:
-    repeating-radial-gradient(circle at 50% 50%, transparent calc(var(--rayon-bordure)), rgb(200 225 255 / 90%) calc(var(--rayon-bordure) + var(--u) * 3), transparent calc(var(--rayon-bordure) + var(--u) * 8), transparent calc(var(--rayon-bordure) + var(--u) * 26)),
-    repeating-conic-gradient(from 0deg, rgb(255 255 255 / 85%) 0 0.8deg, transparent 0.8deg 7deg),
-    radial-gradient(circle, #2a3a8a, #02030f 70%);
-  --lisere: #cfe4ff;
-  --lueur: rgb(140 180 255 / 85%);
-  animation: bordure-hyperespace 0.4s linear infinite, bordure-pulse 0.8s ease-in-out infinite;
-}
-
-@keyframes bordure-hyperespace {
-  to { --rayon-bordure: calc(var(--u) * 26); }
-}
-
 /* ── Série 5 ── */
-
 /* Plumes : plumes blanches qui descendent en planant (petite animation) */
 .carte.bordure--plumes {
   position: relative;
@@ -632,22 +313,6 @@
   0% { background-position: 0 0, calc(var(--u) * 45) calc(var(--u) * 70); }
   50% { background-position: calc(var(--u) * 30) calc(var(--u) * 140), calc(var(--u) * 15) calc(var(--u) * 210); }
   100% { background-position: 0 calc(var(--u) * 280), calc(var(--u) * 45) calc(var(--u) * 350); }
-}
-
-/* Circuit : pistes cyan où courent des impulsions de lumière (animation classique) */
-.carte.bordure--circuit {
-  background:
-    linear-gradient(90deg, transparent 0 40%, #7cf6ff 48%, transparent 56%) 0 0 / calc(var(--u) * 160) calc(var(--u) * 40),
-    linear-gradient(90deg, rgb(63 240 255 / 35%) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3)) 0 0 / calc(var(--u) * 40) calc(var(--u) * 40),
-    linear-gradient(0deg, rgb(63 240 255 / 35%) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3)) 0 0 / calc(var(--u) * 40) calc(var(--u) * 40),
-    #041218;
-  --lisere: #3ff0ff;
-  --halo: 0 0 calc(var(--u) * 45) rgb(63 240 255 / 35%);
-  animation: bordure-circuit 1.8s linear infinite;
-}
-
-@keyframes bordure-circuit {
-  to { background-position: calc(var(--u) * 160) 0, 0 0, 0 0, 0 0; }
 }
 
 /* Damas doré : motif d'or sur noir, reflet qui passe (animation classique) */
@@ -690,15 +355,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carte.bordure--prisma-vivant,
-  .carte.bordure--flammes,
-  .carte.bordure--aurore,
-  .carte.bordure--celeste,
-  .carte.bordure--cosmos,
-  .carte.bordure--cosmos::before,
-  .carte.bordure--flamme-ame,
-  .carte[class*="bordure--"]::before,
   .carte[class*="bordure--"],
+  .carte[class*="bordure--"]::before,
   .carte[class*="bordure--"] .carte__cadre {
     animation: none;
   }
