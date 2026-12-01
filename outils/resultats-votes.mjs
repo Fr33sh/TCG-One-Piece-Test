@@ -17,14 +17,15 @@ const { CATEGORIES_BORDURES, BORDURES } = new Function(
 
 const reponse = await fetch(`${SITE}/api/votes/resultats`);
 if (!reponse.ok) throw new Error(`Le serveur a répondu ${reponse.status}`);
-const { votants, votes } = await reponse.json();
+const { votants, votes, atteint = {} } = await reponse.json();
 
+// Classement : le plus de votes ; à égalité, celui qui a atteint ce nombre le premier
 console.log(`Votants : ${votants}\n`);
 for (const categorie of CATEGORIES_BORDURES) {
   console.log(`── ${categorie.nom} ──`);
   BORDURES.filter(bordure => bordure.categorie === categorie.id)
-    .map(bordure => ({ nom: bordure.nom, n: votes[bordure.id] || 0 }))
-    .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, "fr"))
-    .forEach(({ nom, n }, rang) => console.log(`${String(rang + 1).padStart(2)}. ${nom} : ${n} vote${n > 1 ? "s" : ""}`));
+    .map(bordure => ({ id: bordure.id, nom: bordure.nom, n: votes[bordure.id] || 0, quand: atteint[bordure.id] || Infinity }))
+    .sort((a, b) => b.n - a.n || a.quand - b.quand || a.nom.localeCompare(b.nom, "fr"))
+    .forEach(({ id, nom, n }, rang) => console.log(`${String(rang + 1).padStart(2)}. ${nom} (${id}) : ${n} vote${n > 1 ? "s" : ""}`));
   console.log("");
 }

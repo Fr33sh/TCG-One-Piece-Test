@@ -178,11 +178,17 @@ export class Social extends DurableObject {
     return this.mesVotes(moi);
   }
 
-  // Résultats : nombre de votes par cadre et nombre de votants (aucune donnée personnelle)
+  // Résultats : nombre de votes par cadre, nombre de votants, et pour départager les égalités, le moment où chaque
+  // cadre a atteint son nombre de votes (son vote le plus récent ; le premier arrivé passe devant). Aucune donnée
+  // personnelle.
   resultatsVotes() {
-    const votes = Object.fromEntries(this.sql.exec("SELECT cadre, COUNT(*) AS n FROM votes_cadres GROUP BY cadre").toArray().map(l => [l.cadre, l.n]));
+    const lignes = this.sql.exec("SELECT cadre, COUNT(*) AS n, MAX(cree) AS atteint FROM votes_cadres GROUP BY cadre").toArray();
     const votants = this.sql.exec("SELECT COUNT(DISTINCT compte) AS n FROM votes_cadres").one().n;
-    return { votants, votes };
+    return {
+      votants,
+      votes: Object.fromEntries(lignes.map(l => [l.cadre, l.n])),
+      atteint: Object.fromEntries(lignes.map(l => [l.cadre, l.atteint])),
+    };
   }
 
   async fetch(requete) {
