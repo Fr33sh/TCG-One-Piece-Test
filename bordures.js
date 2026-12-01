@@ -1,11 +1,13 @@
 // Bordures de cartes vendues dans la Boutique (styles : bordures.css, classe « bordure--<id> »), rangées par
 // catégorie selon leur animation. Le prix et la façon de les appliquer aux cartes restent à définir.
 
+// Chaque catégorie correspond à un rang : non animés (A), petite animation (S), animation classique (SR),
+// grosse animation (SSR/Z)
 const CATEGORIES_BORDURES = [
-  { id: "fixe", nom: "Non animées" },
-  { id: "petite", nom: "Petite animation" },
-  { id: "classique", nom: "Animation classique" },
-  { id: "grosse", nom: "Grosse animation" },
+  { id: "fixe", rang: "A", nom: "Cadres Rang A" },
+  { id: "petite", rang: "S", nom: "Cadres Rang S" },
+  { id: "classique", rang: "SR", nom: "Cadres Rang SR" },
+  { id: "grosse", rang: "SSR", nom: "Cadres Rang SSR/Z" },
 ];
 
 const BORDURES = [
