@@ -134,12 +134,189 @@ body.page-boutique {
   gap: 20px;
 }
 
+/* ── Pastilles de rang : A gris, S bleu, SR rouge, SSR/Z prisma ── */
+
+.pastille-rang {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  min-width: 34px;
+  padding: 5px 10px 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  font: 400 13px / 1 var(--police-titre);
+  letter-spacing: 0.04em;
+}
+
+[data-rang="A"] > .colonne-bordures__entete > .pastille-rang,
+.pastille-rang[data-rang="A"],
+.apercu-cadre[data-rang="A"] .pastille-rang { color: #d8d8e0; }
+
+[data-rang="S"] > .colonne-bordures__entete > .pastille-rang,
+.pastille-rang[data-rang="S"],
+.apercu-cadre[data-rang="S"] .pastille-rang { color: #7db8ff; }
+
+[data-rang="SR"] > .colonne-bordures__entete > .pastille-rang,
+.pastille-rang[data-rang="SR"],
+.apercu-cadre[data-rang="SR"] .pastille-rang { color: #ff7a8a; }
+
+[data-rang="SSR"] > .colonne-bordures__entete > .pastille-rang,
+.pastille-rang[data-rang="SSR"],
+.apercu-cadre[data-rang="SSR"] .pastille-rang {
+  border-color: transparent;
+  background: linear-gradient(#141418, #141418) padding-box, var(--prisma) border-box;
+  color: #fff;
+}
+
+/* Barre des pastilles au-dessus des colonnes ; celle de la colonne visible est pleine */
+.rangs-bordures {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pastille-rang--bouton {
+  min-width: 56px;
+  padding: 8px 12px 7px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.pastille-rang--bouton:active {
+  transform: scale(0.94);
+}
+
+.pastille-rang--bouton.pastille-rang--active[data-rang="A"] { background: #d8d8e0; color: var(--encre); box-shadow: 0 0 12px rgb(216 216 224 / 60%); }
+.pastille-rang--bouton.pastille-rang--active[data-rang="S"] { background: #7db8ff; color: var(--encre); box-shadow: 0 0 12px rgb(125 184 255 / 60%); }
+.pastille-rang--bouton.pastille-rang--active[data-rang="SR"] { background: #ff7a8a; color: var(--encre); box-shadow: 0 0 12px rgb(255 122 138 / 60%); }
+
+.pastille-rang--bouton.pastille-rang--active[data-rang="SSR"] {
+  background: var(--prisma);
+  color: var(--encre);
+  box-shadow: 0 0 14px rgb(185 140 255 / 60%);
+}
+
+/* ── Un cadre de la colonne : toucher pour l'agrandir ── */
+
 .article-bordure {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte);
   text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.article-bordure:active {
+  transform: scale(0.95);
+}
+
+.article-bordure:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+/* ── Aperçu d'un cadre en grand ── */
+
+.apercu-cadre {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px 12px;
+  background: rgb(5 5 7 / 88%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.apercu-cadre[hidden] {
+  display: none;
+}
+
+.apercu-cadre__fermer {
+  position: absolute;
+  top: max(14px, calc(var(--marge-haut, env(safe-area-inset-top)) + 6px));
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--bord-clair);
+  border-radius: 50%;
+  background: var(--surface-haute);
+  color: var(--texte);
+  font: 700 17px / 1 var(--police-texte);
+  cursor: pointer;
+}
+
+.apercu-cadre__contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.apercu-cadre__ligne {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.apercu-cadre__carte {
+  --largeur-carte: min(250px, 64vw, calc((100vh - 360px) * 1260 / 1760));
+
+  touch-action: pan-y;
+}
+
+.apercu-cadre__fleche {
+  width: 40px;
+  height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--texte);
+  font: 400 34px / 1 var(--police-titre);
+  cursor: pointer;
+}
+
+.apercu-cadre__fleche:active {
+  background: rgb(255 255 255 / 18%);
+}
+
+.apercu-cadre__position {
+  color: var(--texte-faible);
+  font: 700 12px / 1 var(--police-texte);
+}
+
+.apercu-cadre__nom {
+  font: 400 26px / 1.1 var(--police-titre);
+  letter-spacing: 0.02em;
+}
+
+.apercu-cadre__type {
+  color: var(--texte-doux);
+  font: 700 13px / 1.2 var(--police-texte);
+}
+
+.apercu-cadre__description {
+  max-width: 300px;
+  color: var(--texte-faible);
+  font: 700 13px / 1.35 var(--police-texte);
+}
+
+/* Le menu et les onglets s'effacent derrière l'aperçu */
+.apercu-ouvert .onglets--relief,
+.apercu-ouvert .navigation {
+  visibility: hidden;
 }
 
 .article-bordure .carte {

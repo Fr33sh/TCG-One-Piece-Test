@@ -30,7 +30,9 @@
     <!-- Animas · Décorations : les bordures de cartes, chacune sur une carte du jeu (boutique.js, bordures.js) -->
     <section class="bulle-page" data-rayon="animas-decorations" aria-labelledby="titre-bordures">
       <h2 class="bulle-page__titre" id="titre-bordures">Bordures de cartes</h2>
-      <p class="bulle-page__texte">Change le cadre de tes cartes. Fais glisser pour voir tous les rangs.</p>
+      <p class="bulle-page__texte">Change le cadre de tes cartes. Touche un cadre pour le voir en grand.</p>
+      <!-- Pastilles de rang : mènent à chaque colonne (boutique.js) -->
+      <div class="rangs-bordures" data-rangs-bordures></div>
       <div class="colonnes-bordures" data-bordures></div>
     </section>
 
@@ -48,6 +50,24 @@
   </div>
 
   <nav class="navigation navigation--fixe" data-actif="boutique"></nav>
+
+  <!-- Aperçu d'un cadre en grand (boutique.js) : flèches ou glissement pour changer de cadre -->
+  <div class="apercu-cadre" data-apercu-cadre hidden>
+    <button class="apercu-cadre__fermer" type="button" aria-label="Fermer" data-apercu-fermer>✕</button>
+    <div class="apercu-cadre__contenu">
+      <span class="pastille-rang" data-apercu-rang></span>
+      <div class="apercu-cadre__ligne">
+        <button class="apercu-cadre__fleche" type="button" aria-label="Cadre précédent" data-apercu-precedent>‹</button>
+        <div class="apercu-cadre__carte" data-apercu-carte></div>
+        <button class="apercu-cadre__fleche" type="button" aria-label="Cadre suivant" data-apercu-suivant>›</button>
+      </div>
+      <span class="apercu-cadre__position" data-apercu-position></span>
+      <h2 class="apercu-cadre__nom" data-apercu-nom></h2>
+      <p class="apercu-cadre__type" data-apercu-type></p>
+      <p class="apercu-cadre__description" data-apercu-description></p>
+      <button class="petite-bulle" type="button" data-apercu-essai>Essayer sur une autre de mes cartes</button>
+    </div>
+  </div>
 
   <script src="reglages.js"></script>
   <script src="sons.js"></script>
